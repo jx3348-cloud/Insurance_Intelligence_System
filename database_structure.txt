@@ -1,0 +1,320 @@
+
+============================================================
+TABLE: party
+============================================================
+
+Columns:
+  partyid | INTEGER | Nullable: False
+  partytype | VARCHAR(20) | Nullable: False
+  displayname | VARCHAR(100) | Nullable: False
+
+Primary Key: ['partyid']
+
+Foreign Keys:
+
+Indexes:
+
+Total Rows: 2
+
+============================================================
+TABLE: contract_h
+============================================================
+
+Columns:
+  contractid | INTEGER | Nullable: False
+  contractnumber | VARCHAR(50) | Nullable: False
+  lineofbusiness | VARCHAR(100) | Nullable: False
+  seriesname | VARCHAR(100) | Nullable: False
+  planname | VARCHAR(100) | Nullable: False
+  activitystatus | VARCHAR(30) | Nullable: True
+  activitystatusdate | DATE | Nullable: True
+  coveragetype | VARCHAR(100) | Nullable: True
+  billingmethod | VARCHAR(50) | Nullable: True
+
+Primary Key: ['contractid']
+
+Foreign Keys:
+
+Indexes:
+
+Total Rows: 1
+
+============================================================
+TABLE: contractingpartyinrole
+============================================================
+
+Columns:
+  contractid | INTEGER | Nullable: False
+  partyid | INTEGER | Nullable: False
+  role | VARCHAR(50) | Nullable: False
+  effectivedate | DATE | Nullable: False
+  enddate | DATE | Nullable: True
+
+Primary Key: ['contractid', 'partyid', 'role', 'effectivedate']
+
+Foreign Keys:
+  ['contractid'] -> contract_h(['contractid'])
+  ['partyid'] -> party(['partyid'])
+  ['role'] -> contractingpartyrole(['role'])
+
+Indexes:
+  idx_contractingparty_partyid: ['partyid']
+
+Total Rows: 2
+
+============================================================
+TABLE: contractingpartyrole
+============================================================
+
+Columns:
+  role | VARCHAR(50) | Nullable: False
+  description | VARCHAR(255) | Nullable: True
+
+Primary Key: ['role']
+
+Foreign Keys:
+
+Indexes:
+
+Total Rows: 2
+
+============================================================
+TABLE: customerhealthlocation
+============================================================
+
+Columns:
+  customerid | INTEGER | Nullable: False
+  healthyear | INTEGER | Nullable: False
+  locationid | VARCHAR(20) | Nullable: False
+
+Primary Key: ['customerid', 'healthyear']
+
+Foreign Keys:
+  ['customerid'] -> customer(['customerid'])
+  ['healthyear', 'locationid'] -> cdc_ny_health(['year', 'locationid'])
+
+Indexes:
+  idx_healthlocation_year_location: ['healthyear', 'locationid']
+
+Total Rows: 0
+
+============================================================
+TABLE: cdc_ny_health
+============================================================
+
+Columns:
+  year | INTEGER | Nullable: False
+  stateabbr | VARCHAR(2) | Nullable: True
+  statedesc | VARCHAR(50) | Nullable: True
+  locationid | VARCHAR(20) | Nullable: False
+  locationname | VARCHAR(150) | Nullable: True
+  totalpopulation | VARCHAR(30) | Nullable: True
+  totalpop18plus | VARCHAR(30) | Nullable: True
+  geolocation | TEXT | Nullable: True
+  diabetes_pct | NUMERIC(5, 2) | Nullable: True
+  diabetes_lowci | NUMERIC(5, 2) | Nullable: True
+  diabetes_highci | NUMERIC(5, 2) | Nullable: True
+  obesity_pct | NUMERIC(5, 2) | Nullable: True
+  obesity_lowci | NUMERIC(5, 2) | Nullable: True
+  obesity_highci | NUMERIC(5, 2) | Nullable: True
+  csmoking_pct | NUMERIC(5, 2) | Nullable: True
+  csmoking_lowci | NUMERIC(5, 2) | Nullable: True
+  csmoking_highci | NUMERIC(5, 2) | Nullable: True
+  lpa_pct | NUMERIC(5, 2) | Nullable: True
+  lpa_lowci | NUMERIC(5, 2) | Nullable: True
+  lpa_highci | NUMERIC(5, 2) | Nullable: True
+
+Primary Key: ['year', 'locationid']
+
+Foreign Keys:
+
+Indexes:
+  idx_cdc_diabetes_pct: ['diabetes_pct']
+
+Total Rows: 1288
+
+============================================================
+TABLE: trust
+============================================================
+
+Columns:
+  partyid | INTEGER | Nullable: False
+  trustname | VARCHAR(100) | Nullable: False
+  trustidentifier | VARCHAR(50) | Nullable: True
+
+Primary Key: ['partyid']
+
+Foreign Keys:
+  ['partyid'] -> party(['partyid'])
+
+Indexes:
+
+Total Rows: 1
+
+============================================================
+TABLE: contractbenefit
+============================================================
+
+Columns:
+  benefitid | INTEGER | Nullable: False
+  contractid | INTEGER | Nullable: False
+  ridername | VARCHAR(100) | Nullable: False
+  policycountcontribution | INTEGER | Nullable: True
+
+Primary Key: ['benefitid']
+
+Foreign Keys:
+  ['contractid'] -> contract_h(['contractid'])
+
+Indexes:
+  idx_contractbenefit_contractid: ['contractid']
+
+Total Rows: 2
+
+============================================================
+TABLE: healthdocument
+============================================================
+
+Columns:
+  documentid | INTEGER | Nullable: False
+  documenttitle | VARCHAR(255) | Nullable: False
+  datasource | VARCHAR(100) | Nullable: False
+  documenttype | VARCHAR(20) | Nullable: False
+  lastupdated | DATE | Nullable: True
+  blobpath | TEXT | Nullable: False
+  topic | VARCHAR(100) | Nullable: True
+  description | TEXT | Nullable: True
+
+Primary Key: ['documentid']
+
+Foreign Keys:
+
+Indexes:
+  healthdocument_blobpath_key: ['blobpath']
+
+Total Rows: 1
+
+============================================================
+TABLE: healthdocumentmeasure
+============================================================
+
+Columns:
+  documentid | INTEGER | Nullable: False
+  measureid | VARCHAR(30) | Nullable: False
+
+Primary Key: ['documentid', 'measureid']
+
+Foreign Keys:
+  ['documentid'] -> healthdocument(['documentid'])
+
+Indexes:
+  idx_healthdocumentmeasure_measureid: ['measureid']
+
+Total Rows: 1
+
+============================================================
+TABLE: individualparty
+============================================================
+
+Columns:
+  partyid | INTEGER | Nullable: False
+  customerid | INTEGER | Nullable: False
+
+Primary Key: ['partyid']
+
+Foreign Keys:
+  ['customerid'] -> customer(['customerid'])
+  ['partyid'] -> party(['partyid'])
+
+Indexes:
+  individualparty_customerid_key: ['customerid']
+
+Total Rows: 1
+
+============================================================
+TABLE: customer
+============================================================
+
+Columns:
+  customerid | INTEGER | Nullable: False
+  custlastname | VARCHAR(100) | Nullable: False
+  custfirstname | VARCHAR(100) | Nullable: False
+  custmiddleinitial | VARCHAR(10) | Nullable: True
+  custsuffix | VARCHAR(20) | Nullable: True
+  custdob | DATE | Nullable: True
+  custsalutation | VARCHAR(20) | Nullable: True
+  custemailaddress | VARCHAR(255) | Nullable: True
+  gender | VARCHAR(20) | Nullable: True
+  ssn_tin | VARCHAR(30) | Nullable: True
+  ssntype | VARCHAR(20) | Nullable: True
+  customerlegacyid | VARCHAR(50) | Nullable: True
+  withholdingcode | VARCHAR(30) | Nullable: True
+  preferredlanguage | VARCHAR(50) | Nullable: True
+  startdate | DATE | Nullable: True
+  enddate | DATE | Nullable: True
+
+Primary Key: ['customerid']
+
+Foreign Keys:
+
+Indexes:
+
+Total Rows: 4
+
+============================================================
+TABLE: benefitcoverage
+============================================================
+
+Columns:
+  benefitid | INTEGER | Nullable: False
+  customerid | INTEGER | Nullable: False
+  coveragestartdate | DATE | Nullable: False
+  coverageenddate | DATE | Nullable: True
+
+Primary Key: ['benefitid', 'customerid', 'coveragestartdate']
+
+Foreign Keys:
+  ['benefitid'] -> contractbenefit(['benefitid'])
+  ['customerid'] -> customer(['customerid'])
+
+Indexes:
+  idx_benefitcoverage_customerid: ['customerid']
+
+Total Rows: 4
+
+============================================================
+TABLE: ml_model_performance
+============================================================
+
+Columns:
+  model_name | VARCHAR(100) | Nullable: False
+  r2 | NUMERIC(10, 6) | Nullable: True
+  mae | NUMERIC(10, 6) | Nullable: True
+  rmse | NUMERIC(10, 6) | Nullable: True
+
+Primary Key: ['model_name']
+
+Foreign Keys:
+
+Indexes:
+
+Total Rows: 2
+
+============================================================
+TABLE: nlp_research_topics
+============================================================
+
+Columns:
+  topic_id | INTEGER | Nullable: False
+  topic_name | VARCHAR(200) | Nullable: False
+  keywords | TEXT | Nullable: True
+
+Primary Key: ['topic_id']
+
+Foreign Keys:
+
+Indexes:
+
+Total Rows: 5
+
+Database inspection completed!
